@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Flipkart Clone</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f3f6;
+}
+
+header {
+    background: #2874f0;
+    padding: 12px 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+}
+
+header h1 { margin: 0; }
+
+.search-box {
+    flex: 1;
+    margin: 0 20px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 8px;
+    border-radius: 3px;
+    border: none;
+}
+
+.nav span {
+    margin-left: 15px;
+    cursor: pointer;
+}
+
+.categories {
+    background: white;
+    padding: 10px;
+    display: flex;
+    justify-content: space-around;
+    font-weight: bold;
+}
+
+.categories span { cursor: pointer; }
+
+.container {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.product {
+    background: white;
+    padding: 15px;
+    text-align: center;
+    border-radius: 5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.product img {
+    width: 100%;
+    height: 150px;
+    object-fit: contain;
+}
+
+.price {
+    color: #388e3c;
+    font-weight: bold;
+}
+
+button {
+    width: 100%;
+    padding: 8px;
+    margin-top: 6px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.cart-btn { background: #ff9f00; color: white; }
+.wish-btn { background: #fb641b; color: white; }
+
+#cartPage {
+    display: none;
+    padding: 20px;
+}
+
+.cart-item {
+    background: white;
+    padding: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Flipkart</h1>
+
+    <div class="search-box">
+        <input type="text" placeholder="Search products..." onkeyup="searchProduct(this.value)">
+    </div>
+
+    <div class="nav">
+        ❤️ Wishlist (<span id="wishCount">0</span>)
+        🛒 Cart (<span id="cartCount">0</span>)
+        <span onclick="openCart()">View Cart</span>
+    </div>
+</header>
+
+<div class="categories">
+    <span onclick="filterCategory('All')">All</span>
+    <span onclick="filterCategory('Electronics')">Electronics</span>
+    <span onclick="filterCategory('Fashion')">Fashion</span>
+    <span onclick="filterCategory('Accessories')">Accessories</span>
+</div>
+
+<div class="container" id="products"></div>
+
+<div id="cartPage">
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+    <h3>Total: ₹<span id="total">0</span></h3>
+    <button onclick="closeCart()" class="cart-btn">Back to Shop</button>
+</div>
+
+<script>
+const productData = [
+    {
+        name:"BELLAVITA CEO MAN Eau De Parfum",
+        price:599,
+        category:"PERFUMES",
+        image:"https://bellavitaorganic.com/cdn/shop/files/ceo_man_100_ml.jpg?v=1728026839&width=1000"
+    },
+    {
+        name:"BELLAVITA Luxury Unisex Perfume Gift Set",
+        price:1599,
+        category:"PERFUMES",
+        image:"https://m.media-amazon.com/images/I/61qEs8fxOEL._AC_UF1000,1000_QL80_.jpg"
+    },
+    {
+        name:"FOGG Gift Set Pack of 4- Premium Perfume Scent With Long Lasting Eau de Parfum",
+        price:1999,
+        category:"PERFUMES",
+        image:"https://rukminim2.flixcart.com/image/480/640/xif0q/perfume/v/d/h/-original-imaheatfzj3n9gaj.jpeg?q=90"
+    },
+    {
+        name:"DENVER Hamilton Perfume|Premium & Long Lasting",
+        price:2999,
+        category:"PERFUMES",
+        image:"https://www.jiomart.com/images/product/original/rvkh23rbnc/denver-hamilton-eau-de-parfum-100-ml-for-men-product-images-orvkh23rbnc-p599765086-0-202409221543.jpg?im=Resize=(420,420)"
+    },
+    {
+        name:"Engage Gift Set Luxury Travel Perfume",
+        price:1299,
+        category:"PERFUMES",
+        image:"https://m.media-amazon.com/images/I/71RbqmPJBcL._AC_UF1000,1000_QL80_.jpg"
+    },
+    {
+        name:" Premium Luxury Long Lasting Fragrance Eau de Parfum - 80 ml  (For Men)",
+        price:1499,
+        category:"PERFUMES",
+        image:"https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fi.ebayimg.com%2Fimages%2Fg%2Fth4AAOSwzg1mg7y1%2Fs-l1600.jpg&f=1&nofb=1&ipt=82ab0aaf308b81839e73fd1dd70784d62fc29035f7949ebbc376d676f80c5887"
+    }
+    
+];
+
+let cart = [];
+let wishlist = [];
+
+function displayProducts(data) {
+    const container = document.getElementById("products");
+    container.innerHTML = "";
+    data.forEach((p, i) => {
+        container.innerHTML += `
+        <div class="product">
+            <img src="${p.image}">
+            <h3>${p.name}</h3>
+            <p class="price">₹${p.price}</p>
+            <button class="cart-btn" onclick="addToCart(${i})">Add to Cart</button>
+            <button class="wish-btn" onclick="addToWishlist(${i})">Wishlist ❤️</button>
+        </div>`;
+    });
+}
+
+displayProducts(productData);
+
+function addToCart(i) {
+    cart.push(productData[i]);
+    document.getElementById("cartCount").innerText = cart.length;
+}
+
+function addToWishlist(i) {
+    wishlist.push(productData[i]);
+    document.getElementById("wishCount").innerText = wishlist.length;
+}
+
+function openCart() {
+    document.getElementById("products").style.display = "none";
+    document.getElementById("cartPage").style.display = "block";
+
+    let items = document.getElementById("cartItems");
+    items.innerHTML = "";
+    let total = 0;
+
+    cart.forEach((item, i) => {
+        total += item.price;
+        items.innerHTML += `
+        <div class="cart-item">
+            ${item.name} - ₹${item.price}
+            <button onclick="removeItem(${i})">❌</button>
+        </div>`;
+    });
+
+    document.getElementById("total").innerText = total;
+}
+
+function closeCart() {
+    document.getElementById("products").style.display = "grid";
+    document.getElementById("cartPage").style.display = "none";
+}
+
+function removeItem(i) {
+    cart.splice(i,1);
+    document.getElementById("cartCount").innerText = cart.length;
+    openCart();
+}
+
+function searchProduct(text) {
+    displayProducts(productData.filter(p =>
+        p.name.toLowerCase().includes(text.toLowerCase())
+    ));
+}
+
+function filterCategory(cat) {
+    if (cat === "All") displayProducts(productData);
+    else displayProducts(productData.filter(p => p.category === cat));
+}
+</script>
+
+</body>
+</html>
